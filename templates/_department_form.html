@@ -1,0 +1,24 @@
+{# Shared department form. Expects: form, errors, submit_label #}
+<form method="post" novalidate class="needs-validation">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label for="department_name" class="form-label">Department Name <span class="text-danger">*</span></label>
+        <input type="text" id="department_name" name="department_name"
+               class="form-control{{ ' is-invalid' if errors.get('department_name') else '' }}"
+               value="{{ form.get('department_name', '') }}" required minlength="2" maxlength="100"
+               placeholder="e.g. Customer Support">
+        {% if errors.get('department_name') %}<div class="invalid-feedback d-block">{{ errors.department_name }}</div>{% endif %}
+    </div>
+    <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea id="description" name="description" rows="3" maxlength="255"
+                  class="form-control{{ ' is-invalid' if errors.get('description') else '' }}"
+                  placeholder="What does this department do?">{{ form.get('description', '') }}</textarea>
+        {% if errors.get('description') %}<div class="invalid-feedback d-block">{{ errors.description }}</div>{% endif %}
+        <div class="form-text">Optional, up to 255 characters.</div>
+    </div>
+    <div class="form-actions">
+        <a href="{{ url_for('departments') }}" class="btn btn-light px-4">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>{{ submit_label }}</button>
+    </div>
+</form>

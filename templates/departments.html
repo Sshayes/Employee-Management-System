@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block page_title %}Departments{% endblock %}
+{% block page_subtitle %}{{ departments | length }} department{{ '' if departments|length == 1 else 's' }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <p class="text-muted mb-0">Departments with employees cannot be deleted until those employees are moved.</p>
+    <a href="{{ url_for('add_department') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Department</a>
+</div>
+
+<div class="row g-3">
+    {% for d in departments %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card panel dept-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between mb-2">
+                    <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-building"></i></div>
+                    <span class="badge rounded-pill {{ 'text-bg-primary' if d.employee_count else 'text-bg-light' }}">
+                        {{ d.employee_count }} employee{{ '' if d.employee_count == 1 else 's' }}
+                    </span>
+                </div>
+                <h2 class="h6 fw-semibold mb-1">{{ d.department_name }}</h2>
+                <p class="text-muted small mb-3">{{ d.description or 'No description provided.' }}</p>
+                <div class="d-flex justify-content-between small text-muted">
+                    <span><i class="bi bi-cash me-1"></i>Payroll {{ d.total_salary | currency }}</span>
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ d.created_at | datefmt }}</span>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent d-flex gap-2">
+                <a href="{{ url_for('view_department', department_id=d.department_id) }}" class="btn btn-sm btn-light flex-fill">
+                    <i class="bi bi-people me-1"></i>Employees</a>
+                <a href="{{ url_for('edit_department', department_id=d.department_id) }}" class="btn btn-sm btn-outline-primary"
+                   title="Edit" aria-label="Edit {{ d.department_name }}"><i class="bi bi-pencil"></i></a>
+                {% if d.employee_count %}
+                    <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip"
+                          title="Move or delete its {{ d.employee_count }} employee(s) first">
+                        <button class="btn btn-sm btn-outline-danger" disabled aria-label="Delete disabled"><i class="bi bi-trash"></i></button>
+                    </span>
+                {% else %}
+                    <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                            aria-label="Delete {{ d.department_name }}"
+                            data-delete-url="{{ url_for('delete_department', department_id=d.department_id) }}"
+                            data-delete-name="the {{ d.department_name }} department">
+                        <i class="bi bi-trash"></i></button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card panel text-center py-5">
+            <i class="bi bi-diagram-3 display-6 text-muted"></i>
+            <p class="text-muted mt-2">No departments yet.</p>
+            <div><a href="{{ url_for('add_department') }}" class="btn btn-primary btn-sm">Create the first one</a></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

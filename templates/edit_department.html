@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Edit Department{% endblock %}
+{% block page_title %}Edit Department{% endblock %}
+{% block page_subtitle %}{{ department.department_name }}{% endblock %}
+
+{% block content %}
+<div class="card panel form-card form-card-sm">
+    <div class="card-header"><h2 class="panel-title"><i class="bi bi-pencil-square me-2"></i>Update Department</h2></div>
+    <div class="card-body">
+        {% set submit_label = 'Update Department' %}
+        {% include "_department_form.html" %}
+    </div>
+</div>
+{% endblock %}

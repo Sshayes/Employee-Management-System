@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ department.department_name }}{% endblock %}
+{% block page_title %}{{ department.department_name }}{% endblock %}
+{% block page_subtitle %}{{ employees | length }} employee{{ '' if employees|length == 1 else 's' }}{% endblock %}
+
+{% block content %}
+<div class="card panel">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h2 class="panel-title"><i class="bi bi-building me-2"></i>{{ department.department_name }}</h2>
+            <small class="text-muted">{{ department.description or 'No description provided.' }}</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('departments') }}" class="btn btn-sm btn-light"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            <a href="{{ url_for('edit_department', department_id=department.department_id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil me-1"></i>Edit</a>
+            <a href="{{ url_for('add_employee') }}" class="btn btn-sm btn-primary"><i class="bi bi-person-plus me-1"></i>Add Employee</a>
+        </div>
+    </div>
+    <div class="table-responsive p-3">
+        <table class="table table-hover align-middle mb-0 data-table">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Employee</th><th class="d-none d-md-table-cell">Phone</th>
+                    <th>Designation</th><th class="d-none d-lg-table-cell text-end">Salary</th>
+                    <th class="d-none d-lg-table-cell">Joined</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for e in employees %}
+                <tr>
+                    <td><span class="emp-code">{{ e.employee_id | emp_code }}</span></td>
+                    <td>
+                        <div class="person">
+                            <span class="avatar avatar-sm">{{ e.full_name[0] }}</span>
+                            <span><span class="d-block fw-medium">{{ e.full_name }}</span>
+                                  <small class="text-muted">{{ e.email }}</small></span>
+                        </div>
+                    </td>
+                    <td class="d-none d-md-table-cell">{{ e.phone }}</td>
+                    <td>{{ e.designation }}</td>
+                    <td class="d-none d-lg-table-cell text-end">{{ e.salary | currency }}</td>
+                    <td class="d-none d-lg-table-cell text-muted">{{ e.joining_date | datefmt }}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('view_employee', employee_id=e.employee_id) }}" class="btn btn-sm btn-action btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+                        <a href="{{ url_for('edit_employee', employee_id=e.employee_id) }}" class="btn btn-sm btn-action btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-5">No employees in this department yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

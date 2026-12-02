@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block layout %}
+<div class="login-wrapper">
+    <div class="login-hero d-none d-lg-flex">
+        <div>
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="56" height="56" class="mb-4">
+            <h1 class="display-6 fw-bold">Manage your workforce<br>in one place.</h1>
+            <p class="lead opacity-75 mt-3">Employees, departments and insights — a clean dashboard for HR administrators.</p>
+            <ul class="list-unstyled mt-4 opacity-75">
+                <li class="mb-2"><i class="bi bi-check2-circle me-2"></i>Employee records with search &amp; filters</li>
+                <li class="mb-2"><i class="bi bi-check2-circle me-2"></i>Department management</li>
+                <li><i class="bi bi-check2-circle me-2"></i>Live dashboard statistics</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="login-panel">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="48" height="48" class="d-lg-none mb-3">
+                <h2 class="h4 fw-bold mb-1">Admin Login</h2>
+                <p class="text-muted small">Sign in to access the dashboard</p>
+            </div>
+
+            {% include "_flash.html" %}
+
+            <form method="post" novalidate class="needs-validation">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username or email</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" id="username" name="username"
+                               value="{{ username or '' }}" required autofocus autocomplete="username">
+                        <div class="invalid-feedback">Please enter your username or email.</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" class="form-control" id="password" name="password"
+                               required autocomplete="current-password">
+                        <button class="btn btn-outline-secondary" type="button" data-toggle-password="#password"
+                                aria-label="Show password"><i class="bi bi-eye"></i></button>
+                        <div class="invalid-feedback">Please enter your password.</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign in
+                </button>
+            </form>
+
+            <p class="text-center text-muted small mt-4 mb-0">
+                No admin yet? Run <code>flask --app app create-admin</code>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

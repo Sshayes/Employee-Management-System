@@ -1,0 +1,105 @@
+{#
+    Shared employee form used by add_employee.html and edit_employee.html.
+    Expects: form (dict of values), errors (dict), departments, genders.
+#}
+{% macro field_error(name) -%}
+    {% if errors.get(name) %}<div class="invalid-feedback d-block">{{ errors[name] }}</div>{% endif %}
+{%- endmacro %}
+{% macro invalid(name) -%}{{ ' is-invalid' if errors.get(name) else '' }}{%- endmacro %}
+
+<form method="post" novalidate class="needs-validation">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <h3 class="form-section"><i class="bi bi-person-vcard me-2"></i>Personal Information</h3>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control{{ invalid('full_name') }}" id="full_name" name="full_name"
+                   value="{{ form.get('full_name', '') }}" required minlength="3" maxlength="100"
+                   placeholder="e.g. Priya Sharma">
+            {{ field_error('full_name') }}
+        </div>
+        <div class="col-md-6">
+            <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+            <input type="email" class="form-control{{ invalid('email') }}" id="email" name="email"
+                   value="{{ form.get('email', '') }}" required maxlength="120" placeholder="name@company.com">
+            {{ field_error('email') }}
+        </div>
+        <div class="col-md-6">
+            <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control{{ invalid('phone') }}" id="phone" name="phone"
+                   value="{{ form.get('phone', '') }}" required pattern="\+?[0-9]{10,15}" maxlength="16"
+                   placeholder="9876543210">
+            {{ field_error('phone') }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label d-block">Gender <span class="text-danger">*</span></label>
+            <div class="gender-group{{ invalid('gender') }}">
+                {% for g in genders %}
+                    <input type="radio" class="btn-check" name="gender" id="gender_{{ g }}" value="{{ g }}"
+                           {% if form.get('gender') == g %}checked{% endif %} required>
+                    <label class="btn btn-outline-primary" for="gender_{{ g }}">{{ g }}</label>
+                {% endfor %}
+            </div>
+            {{ field_error('gender') }}
+        </div>
+        <div class="col-md-6">
+            <label for="date_of_birth" class="form-label">Date of Birth <span class="text-danger">*</span></label>
+            <input type="date" class="form-control{{ invalid('date_of_birth') }}" id="date_of_birth" name="date_of_birth"
+                   value="{{ form.get('date_of_birth', '') }}" required>
+            {{ field_error('date_of_birth') }}
+        </div>
+        <div class="col-12">
+            <label for="address" class="form-label">Address <span class="text-danger">*</span></label>
+            <textarea class="form-control{{ invalid('address') }}" id="address" name="address" rows="2"
+                      required maxlength="255" placeholder="Street, City, State">{{ form.get('address', '') }}</textarea>
+            {{ field_error('address') }}
+        </div>
+    </div>
+
+    <h3 class="form-section"><i class="bi bi-briefcase me-2"></i>Job Information</h3>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="department_id" class="form-label">Department <span class="text-danger">*</span></label>
+            <select class="form-select{{ invalid('department_id') }}" id="department_id" name="department_id" required>
+                <option value="">Select department</option>
+                {% for d in departments %}
+                    <option value="{{ d.department_id }}"
+                            {% if form.get('department_id')|string == d.department_id|string %}selected{% endif %}>
+                        {{ d.department_name }}
+                    </option>
+                {% endfor %}
+            </select>
+            {{ field_error('department_id') }}
+        </div>
+        <div class="col-md-6">
+            <label for="designation" class="form-label">Designation <span class="text-danger">*</span></label>
+            <input type="text" class="form-control{{ invalid('designation') }}" id="designation" name="designation"
+                   value="{{ form.get('designation', '') }}" required maxlength="100" placeholder="e.g. Software Engineer">
+            {{ field_error('designation') }}
+        </div>
+        <div class="col-md-6">
+            <label for="salary" class="form-label">Monthly Salary (₹) <span class="text-danger">*</span></label>
+            <div class="input-group">
+                <span class="input-group-text">₹</span>
+                <input type="number" class="form-control{{ invalid('salary') }}" id="salary" name="salary"
+                       value="{{ form.get('salary', '') }}" required min="0" max="99999999.99" step="0.01"
+                       placeholder="50000">
+            </div>
+            {{ field_error('salary') }}
+        </div>
+        <div class="col-md-6">
+            <label for="joining_date" class="form-label">Joining Date <span class="text-danger">*</span></label>
+            <input type="date" class="form-control{{ invalid('joining_date') }}" id="joining_date" name="joining_date"
+                   value="{{ form.get('joining_date', '') }}" required data-max-today>
+            {{ field_error('joining_date') }}
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ url_for('employees') }}" class="btn btn-light px-4">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-check2-circle me-1"></i>{{ submit_label }}
+        </button>
+    </div>
+</form>

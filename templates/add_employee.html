@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Add Employee{% endblock %}
+{% block page_title %}Add Employee{% endblock %}
+{% block page_subtitle %}Register a new team member{% endblock %}
+
+{% block content %}
+<div class="card panel form-card">
+    <div class="card-header">
+        <h2 class="panel-title"><i class="bi bi-person-plus me-2"></i>Employee Registration</h2>
+        <small class="text-muted">The Employee ID is generated automatically when you save.</small>
+    </div>
+    <div class="card-body">
+        {% set submit_label = 'Save Employee' %}
+        {% include "_employee_form.html" %}
+    </div>
+</div>
+{% endblock %}

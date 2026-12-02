@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Add Department{% endblock %}
+{% block page_title %}Add Department{% endblock %}
+{% block page_subtitle %}Create a new department{% endblock %}
+
+{% block content %}
+<div class="card panel form-card form-card-sm">
+    <div class="card-header"><h2 class="panel-title"><i class="bi bi-plus-square me-2"></i>New Department</h2></div>
+    <div class="card-body">
+        {% set submit_label = 'Create Department' %}
+        {% include "_department_form.html" %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of your organisation{% endblock %}
+
+{% block content %}
+<!-- ================= Summary cards ================= -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <a href="{{ url_for('employees') }}" class="stat-card">
+            <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <p class="stat-label">Total Employees</p>
+                <h3 class="stat-value">{{ totals.total_employees }}</h3>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a href="{{ url_for('departments') }}" class="stat-card">
+            <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-diagram-3-fill"></i></div>
+            <div>
+                <p class="stat-label">Departments</p>
+                <h3 class="stat-value">{{ totals.total_departments }}</h3>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></div>
+            <div>
+                <p class="stat-label">Average Salary</p>
+                <h3 class="stat-value">{{ totals.average_salary | currency }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-person-check-fill"></i></div>
+            <div>
+                <p class="stat-label">Joined This Month</p>
+                <h3 class="stat-value">{{ totals.joined_this_month }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <!-- ================= Department chart ================= -->
+    <div class="col-xl-8">
+        <div class="card panel h-100">
+            <div class="card-header">
+                <h2 class="panel-title"><i class="bi bi-bar-chart-line me-2"></i>Employees by Department</h2>
+            </div>
+            <div class="card-body">
+                {% if department_stats %}
+                    <div class="chart-box"><canvas id="departmentChart"></canvas></div>
+                {% else %}
+                    <p class="text-muted mb-0">No departments yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Gender chart ================= -->
+    <div class="col-xl-4">
+        <div class="card panel h-100">
+            <div class="card-header">
+                <h2 class="panel-title"><i class="bi bi-pie-chart me-2"></i>Gender Distribution</h2>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                {% if gender_stats %}
+                    <div class="chart-box chart-box-sm"><canvas id="genderChart"></canvas></div>
+                {% else %}
+                    <p class="text-muted mb-0">No employees yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- ================= Department statistics ================= -->
+    <div class="col-xl-5">
+        <div class="card panel h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="panel-title"><i class="bi bi-building me-2"></i>Department Statistics</h2>
+                <a href="{{ url_for('departments') }}" class="btn btn-sm btn-light">View all</a>
+            </div>
+            <div class="card-body">
+                {% set max_count = (department_stats | map(attribute='employee_count') | max) if department_stats else 0 %}
+                {% for d in department_stats %}
+                    <div class="dept-stat">
+                        <div class="d-flex justify-content-between mb-1">
+                            <a href="{{ url_for('view_department', department_id=d.department_id) }}" class="fw-medium">
+                                {{ d.department_name }}
+                            </a>
+                            <span class="text-muted small">{{ d.employee_count }} employee{{ '' if d.employee_count == 1 else 's' }}</span>
+                        </div>
+                        <div class="progress" role="progressbar" aria-label="{{ d.department_name }}"
+                             aria-valuenow="{{ d.employee_count }}" aria-valuemin="0" aria-valuemax="{{ max_count }}">
+                            <div class="progress-bar" style="width: {{ (d.employee_count / max_count * 100) if max_count else 0 }}%"></div>
+                        </div>
+                        <small class="text-muted">Avg. salary {{ d.average_salary | currency }}</small>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No departments yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Recently added employees ================= -->
+    <div class="col-xl-7">
+        <div class="card panel h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="panel-title"><i class="bi bi-clock-history me-2"></i>Recently Added Employees</h2>
+                <a href="{{ url_for('add_employee') }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg"></i> Add
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 data-table">
+                    <thead>
+                        <tr><th>Employee</th><th>Department</th><th class="d-none d-md-table-cell">Joined</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for e in recent_employees %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('view_employee', employee_id=e.employee_id) }}" class="person">
+                                    <span class="avatar avatar-sm">{{ e.full_name[0] }}</span>
+                                    <span>
+                                        <span class="d-block fw-medium text-body">{{ e.full_name }}</span>
+                                        <small class="text-muted">{{ e.employee_id | emp_code }} · {{ e.designation }}</small>
+                                    </span>
+                                </a>
+                            </td>
+                            <td><span class="badge badge-dept">{{ e.department_name }}</span></td>
+                            <td class="d-none d-md-table-cell text-muted">{{ e.joining_date | datefmt }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-4">No employees yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    // Data comes straight from MySQL via Flask, so charts update automatically.
+    const departmentData = {{ department_stats | map(attribute='employee_count') | list | tojson }};
+    const departmentLabels = {{ department_stats | map(attribute='department_name') | list | tojson }};
+    const genderData = {{ gender_stats | map(attribute='total') | list | tojson }};
+    const genderLabels = {{ gender_stats | map(attribute='gender') | list | tojson }};
+    renderDashboardCharts(departmentLabels, departmentData, genderLabels, genderData);
+</script>
+{% endblock %}
